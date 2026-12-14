@@ -48,8 +48,13 @@ export function triggerIncidentAlert(incidentKey) {
 
     fetch(`${ALERT_API_BASE_URL}/api/incident-alert`, {
         method: "POST",
+        keepalive: true,
         headers,
         body: JSON.stringify({ incidentKey })
+    }).then(async response => {
+        if (!response.ok) throw new Error("Alert API HTTP " + response.status);
+        const { push } = await response.json();
+        if (push?.error || push?.skipped || push?.failureCount) console.warn("Check push delivery", push);
     }).catch((error) => {
         // Never surface this to the person reporting/triggering the
         // emergency — the incident itself is already safely saved in
